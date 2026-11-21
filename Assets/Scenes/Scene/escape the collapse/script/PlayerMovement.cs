@@ -129,12 +129,38 @@ void MovePlayer()
 
     void HandleJumpInput()
     {
-        if (Input.GetButtonDown("Jump") && isGrounded)
-        {
-            rb.velocity = new Vector3(rb.velocity.x, 0f, rb.velocity.z); // reset vertical velocity
-            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
-            isGrounded = false;
-        }
+        // Keyboard jump (Space) – unchanged behaviour
+        if (Input.GetButtonDown("Jump"))
+            TryJump();
+    }
+
+    /// <summary>
+    /// Hook this to a UI Button's OnClick() event in the Inspector.
+    /// </summary>
+    public void OnJumpButtonPressed()
+    {
+        // Ignore clicks while paused (and while the game hasn't started)
+        if (isPaused || !mouseControlEnabled)
+            return;
+
+        TryJump();
+    }
+
+    /// <summary>
+    /// Shared jump logic used by both the keyboard and the UI button.
+    /// </summary>
+    public void TryJump()
+    {
+        // Refresh ground state so the button works even on frames
+        // where Update() returned early.
+        CheckGround();
+
+        if (!isGrounded)
+            return;
+
+        rb.velocity = new Vector3(rb.velocity.x, 0f, rb.velocity.z); // reset vertical velocity
+        rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        isGrounded = false;
     }
 
     void CheckGround()
